@@ -1,0 +1,206 @@
+# 右侧章节导航片段（单文件 HTML 报告通用）
+
+版式版本：v2 · 2026-11-18 · 首次落地于某电动两轮车基础信息报告
+
+用途：给长文档类单文件 HTML 报告加"右侧常驻章节导航 + 当前章节高亮"。
+复制整段到报告 `<style>` 末尾（CSS）、`</div>`（.wrap 结束）之后（HTML）、`</body>` 前（JS）。
+
+## 依赖前提
+
+1. 正文有 `<nav class="toc"><ol><li><a href="#sN">…</a></li></ol></nav>` 顶部目录。
+2. 每个章节为 `<section id="sN">`，id 与目录 href 一致。
+3. `.wrap` 内容区宽度为 1100px 且居中。
+
+**换了 `.wrap` 宽度必须重算断点**，公式见文末。
+
+## CSS（插在 `</style>` 前）
+
+```css
+/* ---- 右侧章节导航 ---- */
+#sideNav{
+  position:fixed;right:8px;top:50%;transform:translateY(-50%);
+  width:116px;max-height:calc(100vh - 28px);overflow:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:9px 6px;box-shadow:0 2px 12px rgba(15,111,92,.08);
+  z-index:60;font-size:12px;scrollbar-width:thin;
+}
+#sideNav .hd{font-size:11px;font-weight:700;color:var(--accent);letter-spacing:1px;
+  padding:0 6px 7px;border-bottom:1px solid var(--line);margin-bottom:5px}
+#sideNav ol{list-style:none;margin:0;padding:0}
+#sideNav a{
+  display:block;padding:5px 6px;border-radius:6px;border-left:2px solid transparent;
+  color:var(--muted);text-decoration:none;line-height:1.35;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#sideNav a:hover{background:var(--accent-bg);color:var(--accent)}
+#sideNav a.on{background:var(--accent-bg);color:var(--accent);font-weight:700;border-left-color:var(--accent)}
+#sideNav a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+
+#navToggle{
+  position:fixed;right:14px;bottom:20px;z-index:61;display:none;
+  align-items:center;gap:6px;padding:9px 14px;
+  border:1px solid var(--line);border-radius:22px;background:var(--card);
+  color:var(--accent);font-family:inherit;font-size:12px;cursor:pointer;
+  box-shadow:0 2px 10px rgba(15,111,92,.14);
+}
+#navToggle:active{transform:scale(.96)}
+#navToggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#navToggle svg{width:14px;height:14px;flex:none}
+#navMask{position:fixed;inset:0;background:rgba(15,23,42,.32);z-index:59}
+#navMask[hidden]{display:none}
+
+@media (max-width:1349px){
+  #sideNav{
+    width:252px;right:0;top:0;transform:translateX(101%);
+    height:100%;max-height:none;border-radius:12px 0 0 12px;
+    padding:16px 12px;font-size:13px;
+    transition:transform .25s ease;box-shadow:-6px 0 24px rgba(15,23,42,.16);
+  }
+  #sideNav.open{transform:translateX(0)}
+  #sideNav .hd{font-size:12px;padding:2px 8px 9px}
+  #sideNav a{padding:7px 8px}
+  #navToggle{display:inline-flex}
+}
+@media (min-width:1350px){#navToggle{display:none}#navMask{display:none!important}}
+@media print{#sideNav,#navToggle,#navMask{display:none!important}}
+```
+
+## HTML（插在 `.wrap` 的 `</div>` 之后）
+
+```html
+<aside id="sideNav" aria-label="章节导航">
+  <div class="hd">目录</div>
+  <ol id="sideNavList"></ol>
+</aside>
+<div id="navMask" hidden></div>
+<button id="navToggle" type="button" aria-label="打开章节导航" aria-expanded="false" aria-controls="sideNav">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <span>章节</span>
+</button>
+```
+
+## JS（插在 `</body>` 前）
+
+```html
+<script>
+(function () {
+  var toc = document.querySelector('nav.toc');
+  var nav = document.getElementById('sideNav');
+  var list = document.getElementById('sideNavList');
+  var toggle = document.getElementById('navToggle');
+  var mask = document.getElementById('navMask');
+  if (!toc || !nav || !list || !toggle) return;
+
+  // 章节短名：按 section id 映射，每条 ≤6 个汉字；未列出的回退为目录原文
+  var SHORT = {
+    s1: '项目关系', s2: '资料与采信', s3: '整车参数', s4: '动力系统', s5: '电器系统',
+    s6: '车架结构', s7: '悬挂制动', s8: '电子与APP', s9: '标识位置', s10: '保养周期',
+    s11: 'base手册', s12: '参考手册', s13: '冲突清单', s14: '撰写要点', s15: '图片资源'
+  };
+
+  // 导航项由顶部目录动态生成，两处永不失步
+  var items = [];
+  var srcLinks = toc.querySelectorAll('ol li a');
+  Array.prototype.forEach.call(srcLinks, function (a, i) {
+    var id = (a.getAttribute('href') || '').replace('#', '');
+    if (!id) return;
+    var li = document.createElement('li');
+    var link = document.createElement('a');
+    link.href = '#' + id;
+    link.dataset.target = id;
+    link.textContent = (i + 1) + ' ' + (SHORT[id] || a.textContent.trim());
+    li.appendChild(link);
+    list.appendChild(li);
+    items.push(link);
+  });
+
+  var secs = items.map(function (a) { return document.getElementById(a.dataset.target); });
+
+  function openNav() {
+    nav.classList.add('open');
+    mask.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+  }
+  function closeNav() {
+    nav.classList.remove('open');
+    mask.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+
+  function go(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var y = el.getBoundingClientRect().top + window.pageYOffset - 12;
+    window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+    closeNav();
+    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  }
+
+  list.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a') : null;
+    if (!a || !a.dataset.target) return;
+    e.preventDefault();
+    go(a.dataset.target);
+  });
+
+  // 当前章节：取"顶部已越过 pageYOffset+110"的最后一个 section
+  var ticking = false;
+  function spy() {
+    ticking = false;
+    var pos = window.pageYOffset + 110;
+    var cur = null;
+    for (var i = 0; i < secs.length; i++) {
+      var el = secs[i];
+      if (!el) continue;
+      var top = el.getBoundingClientRect().top + window.pageYOffset;
+      if (top <= pos) cur = el;
+    }
+    // 滚到底部强制高亮末章（末章过短时否则永远不亮）
+    if (window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 4) {
+      for (var j = secs.length - 1; j >= 0; j--) { if (secs[j]) { cur = secs[j]; break; } }
+    }
+    if (!cur) cur = secs[0];
+    var curId = cur ? cur.id : '';
+    items.forEach(function (a) { a.classList.toggle('on', a.dataset.target === curId); });
+  }
+  function onScroll() {
+    if (!ticking) { ticking = true; requestAnimationFrame(spy); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', function () {
+    onScroll();
+    if (window.innerWidth >= 1350 && nav.classList.contains('open')) closeNav();
+  });
+  spy();
+
+  toggle.addEventListener('click', function () {
+    nav.classList.contains('open') ? closeNav() : openNav();
+  });
+  mask.addEventListener('click', closeNav);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeNav();
+  });
+})();
+</script>
+```
+
+## 断点算法（换 `.wrap` 宽度时重算）
+
+常驻导航左边缘不得早于 `.wrap` 右边缘：
+
+```
+vw − (right + width) ≥ (vw + wrapW) / 2
+vw ≥ wrapW + 2 × (right + width)
+```
+
+当前 `wrapW=1100, right=8, width=116` → `vw ≥ 1100 + 2×124 = 1348`，取 **1350**。
+对应的媒体查询两处（`max-width:1349px` / `min-width:1350px`）与 JS 里 `innerWidth >= 1350` 三处必须同步改。
+
+## 自检
+
+- [ ] 1440 / 1366 屏：导航常驻且不压正文
+- [ ] 1200 屏：导航隐藏，右下角出现"章节"按钮
+- [ ] 点章节：滚动到位、抽屉收起、URL hash 更新
+- [ ] 滚到页底：末章高亮
+- [ ] 打印预览：导航不出现
