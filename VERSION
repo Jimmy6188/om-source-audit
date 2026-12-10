@@ -1,7 +1,7 @@
-om-source-audit  v1.0
-build-date: 2026-12-09
-source: 补建版本台账（技能本体此前无 VERSION / CHANGELOG / git）。
-        本次只加 VERSION，不改动 SKILL.md 与任何脚本、模板、参考文件。
+om-source-audit  v1.2
+build-date: 2026-12-10
+source: v1.0 补建版本台账；v1.1 改术语表模板与新增术语冲突对参考；v1.2 术语表性质由「锁定」改为「建议基准」，
+        补四维判定法（正确性/统一度/样本量≥3/客户习惯仅备注）与实测反例（2026-12-10）。
 
 定位：客户资料盘点与数据采信审校（摩托车/ATV/UTV 等车辆用户手册项目的前置工序）。
       只把客户资料变成「可信、可溯源、带冲突标记」的事实底稿；
@@ -16,6 +16,22 @@ source: 补建版本台账（技能本体此前无 VERSION / CHANGELOG / git）�
   5 产出基础信息报告（单文件 HTML，版式 v2）
   6 交接（写 open-items.md 与 sources-map.md，告知下一步技能）
 
+术语表规则（v1.2）:
+- **性质：建议基准，不是强制锁定**。目的是全篇统一，不是照抄客户——客户稿件也可能不规范、
+  前后不一致，强制沿用会把错误固化。
+- **四维判定**：正确性（跨源一致性作代理判据）/ 统一度（同源主用词占比）/
+  样本量（≥3 次才算有效，低于 3 次只进备注）/ 客户习惯（仅备注，不作决定）。
+- **实测反例**：客户只用 1 次「侧支架」而 base 用 17 次「边撑」，按客户优先会选错；
+  三源全用「转把」而模板把「转把」列为禁用、强推三源 0 次的「调速手把」。
+- **术语表不替代通读**：校对时作变体扫描的补充依据，逐段通读仍须进行，交叉验证。
+- **术语表按项目生成，不跨客户通用**。不同客户对同一部件叫法不同（侧支架/边撑/脚撑），
+  通用词表会把 A 客户的用词强加给 B 客户。
+- `templates/om-project/terminology.md` 改为**空白结构**，不再预置具体词条；
+  原预置的 5 条（侧支架/调速手把/制动手柄/座垫/前照灯）已移出，改为参考文件。
+- 新增 `references/terminology-examples.md`：常见冲突对（候选，不是标准答案），
+  按支撑件/操纵件/坐乘件/灯具/电气/操作动词分组，附建立方法。
+- 同品牌多车型可共享品牌级术语表，在项目表顶部写 `继承：<路径>`；**项目级永远优先于品牌级**。
+
 版式版本：references/report-template.md 当前为 v2（2026-11-18，含右侧章节导航）。
           SKILL.md 硬规则要求「版式只认最新版」，不得沿用旧版或复用历史报告当模板。
 
@@ -27,6 +43,7 @@ source: 补建版本台账（技能本体此前无 VERSION / CHANGELOG / git）�
   references/data-trust-rules.md   采信规则
   references/report-template.md    基础信息报告结构（版式 v2，15 节）
   references/nav-snippet.html      右侧章节导航代码（禁止重写）
+  references/terminology-examples.md  术语常见冲突对（候选，不照抄）
 
 模板（4 件套）:
   templates/om-project/sources-map.md
@@ -47,6 +64,9 @@ source: 补建版本台账（技能本体此前无 VERSION / CHANGELOG / git）�
 3. 技能目录文件齐全：SKILL.md 1 + references 3 + scripts 2 + templates 4 = 10 个
 4. references/report-template.md 顶部版式版本号为 v2
 5. 技能本体不含任何客户/车型数据；路径一律来自项目包，不写死绝对路径
+6. **【v1.1】terminology 模板为空白结构**，无预置具体词条（原 5 条已移出）
+7. **【v1.2】模板含四维判定说明**：性质声明（建议基准）+ 四维表 + 继承关系 + 已定/待确认两表
+8. **【v1.2】terminology-examples.md 含实测反例**：2 条反例（客户样本不足 / 模板把通用词列为禁用）+ 7 组冲突对 + 建立步骤 + 与校对的分工
 
 已知限制:
 - 依赖 openpyxl / pypdf / pypdfium2 / Pillow；沙箱内 pip 直连 PyPI 会挂起、
@@ -54,13 +74,15 @@ source: 补建版本台账（技能本体此前无 VERSION / CHANGELOG / git）�
 - 提取 pptx 内嵌图需标准库 zipfile，无需 python-pptx
 
 sha256 前 16 位（校验除 VERSION 外的全部文件）:
-  SKILL.md                                e663d7bd85c41943
-  references/data-trust-rules.md          6aab42cb60e3b81d
-  references/nav-snippet.html             a19f4a34a42e52c2
-  references/report-template.md           d5a62f72f081067f
-  scripts/audit_workbook.py               7466c57eab1f9041
-  scripts/dump_pdf.py                     d9060fd517604e7c
-  templates/om-project/open-items.md      0eeb197f1f1b5d0c
-  templates/om-project/sources-map.md     439b9d13df92005e
-  templates/om-project/style-params.md    817392d590b49554
-  templates/om-project/terminology.md     c977403c16dce16e
+  .gitignore                               3c546bed4ca4d0eb
+  SKILL.md                                 ab318a7bff8d35a6
+  references/data-trust-rules.md           6aab42cb60e3b81d
+  references/nav-snippet.html              a19f4a34a42e52c2
+  references/report-template.md            d5a62f72f081067f
+  references/terminology-examples.md       797908fdcb7cca7e
+  scripts/audit_workbook.py                7466c57eab1f9041
+  scripts/dump_pdf.py                      d9060fd517604e7c
+  templates/om-project/open-items.md       0eeb197f1f1b5d0c
+  templates/om-project/sources-map.md      439b9d13df92005e
+  templates/om-project/style-params.md     817392d590b49554
+  templates/om-project/terminology.md      7fb259442d25fde3
