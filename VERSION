@@ -1,6 +1,7 @@
-om-source-audit  v1.2
+om-source-audit  v1.3
 build-date: 2026-12-10
-source: v1.0 补建版本台账；v1.1 改术语表模板与新增术语冲突对参考；v1.2 术语表性质由「锁定」改为「建议基准」，
+source: v1.3 接入 om-report-hub：第 0 步复制五件套并 init 建站，第 5 步产出后 add 登记（2026-12-11）；
+        v1.0 补建版本台账；v1.1 改术语表模板与新增术语冲突对参考；v1.2 术语表性质由「锁定」改为「建议基准」，
         补四维判定法（正确性/统一度/样本量≥3/客户习惯仅备注）与实测反例（2026-12-10）。
 
 定位：客户资料盘点与数据采信审校（摩托车/ATV/UTV 等车辆用户手册项目的前置工序）。
@@ -61,7 +62,7 @@ source: v1.0 补建版本台账；v1.1 改术语表模板与新增术语冲突�
 验收判据（2026-12-09 实测）:
 1. scripts/audit_workbook.py 与 dump_pdf.py 语法校验通过（py_compile）
 2. audit_workbook.py --help 正常输出（files / --dump / --max-rows）
-3. 技能目录文件齐全：SKILL.md 1 + references 3 + scripts 2 + templates 4 = 10 个
+3. 技能目录文件齐全：SKILL.md 1 + references 4 + scripts 2 + templates 5 = 12 个
 4. references/report-template.md 顶部版式版本号为 v2
 5. 技能本体不含任何客户/车型数据；路径一律来自项目包，不写死绝对路径
 6. **【v1.1】terminology 模板为空白结构**，无预置具体词条（原 5 条已移出）
@@ -75,7 +76,7 @@ source: v1.0 补建版本台账；v1.1 改术语表模板与新增术语冲突�
 
 sha256 前 16 位（校验除 VERSION 外的全部文件）:
   .gitignore                               3c546bed4ca4d0eb
-  SKILL.md                                 ab318a7bff8d35a6
+  SKILL.md                                 9106ac61a2f2a0e0
   references/data-trust-rules.md           6aab42cb60e3b81d
   references/nav-snippet.html              a19f4a34a42e52c2
   references/report-template.md            d5a62f72f081067f
@@ -85,4 +86,5 @@ sha256 前 16 位（校验除 VERSION 外的全部文件）:
   templates/om-project/open-items.md       0eeb197f1f1b5d0c
   templates/om-project/sources-map.md      439b9d13df92005e
   templates/om-project/style-params.md     817392d590b49554
+  templates/om-project/reports.json        92a461972b204585
   templates/om-project/terminology.md      7fb259442d25fde3

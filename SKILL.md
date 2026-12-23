@@ -36,13 +36,27 @@ pip install -i https://mirrors.aliyun.com/pypi/simple openpyxl pypdf pypdfium2 P
 ### 0 定位项目包
 
 - 主路径：`<当前工作区>/om-project/`（每客户一个工作区，不建全局注册表、不写死绝对路径）。
-- 找不到 → 询问用户路径；用户说"新项目" → 复制 `templates/om-project/` 四件套到工作区 `om-project/`。
+- 找不到 → 询问用户路径；用户说"新项目" → 复制 `templates/om-project/` **五件套**（sources-map / open-items / terminology / style-params / **reports.json**）到工作区 `om-project/`。
+- **新项目建站（强制）**：复制完立刻跑一次 `om-report-hub`，建清单与首版空索引：
+  `python <om-report-hub>/scripts/report_hub.py init --project-dir <工作区> --project-code <项目号> --vehicle <车型>`
+  然后 `build --project-dir <工作区>` 生成 `index.html`。此后本项目所有 HTML 报告都登记进这份索引，不再另建。
 - 读 `sources-map.md`（资料路径、采信结论）、`terminology.md`（术语锁定）、`open-items.md`（历史 C 清单）。
 - 兼容：历史项目包可能存放在本技能的 `projects/<项目名>/`，存在则沿用。
 
-### 1 盘点资料
+### 1 盘点资料（全量粗读 → 分级细读，强制）
 
-列出目录树与文件类型，按"能提供什么"归类：参数表 / BOM / 图纸 / 规格书 / 竞品手册 / base 手册 / UI 与截图 / 照片。
+**铁律（用户 2026-12-15）：客户发来的资料必须全部过一遍，不许只挑一部分。没读全就写报告，依据不成立。** 为省时间/省 token 采用「粗读全量 + 细读相关」两级：
+
+1. **列全量清单**：目录树 + 文件类型 + 大小 + 页数/表数（一个不落，含 zip 内文件、图纸 PDF 逐份）。
+2. **每份先粗读**（低成本）：文件名与目录、Excel 可见表名 + 行列数 + 前几行表头、docx 标题与首段、PDF 文本层长度 + 首页缩略渲染、图纸标题栏（图号/名称/材料/技术要求摘要）。目的：判「是什么、与用户手册（OM）有没有关系」。
+3. **分三级定读法**：
+   - **A 细读**：与 OM 直接相关（参数表、配置/EBOM/SBOM、故障码、仪表/开关/灯具/锁具图纸、充电器与电池规格书、装配指导书、base 与竞品手册、贴花/警示标签）→ 全文提取 + 逐项记录可引用事实与定位。
+   - **B 抽样读**：与 OM 可能间接相关（总装工艺、包装、检验标准、质保提案、认证文件）→ 读结构 + 与 OM 相关的行，记录关键信息与是否可用。
+   - **C 只记关键信息**：与 OM 无关（工具价格、供应商合同、商务条款、内部审批）→ 只记「是什么 + 为什么不用」，不细读。
+4. **产出《资料台账》**（写入 sources-map.md 或基础信息报告 §2）：每份文件一行 = 文件 / 类型 / 粗读方式 / 级别 A/B/C / 是否可采信 / 关键信息或去向。**未出现在台账里的文件视为未读，报告不得声称「资料已盘点完毕」。**
+5. 用户后续补发的新资料（含图纸、规格书）**必须主动检索并粗读**，不能沿用旧清单；粗读后判 A 级的立即细读并回灌相关报告（见 decisions.md / 口径基线）。
+
+按"能提供什么"归类：参数表 / BOM / 图纸 / 规格书 / 竞品手册 / base 手册 / UI 与截图 / 照片。
 
 ### 2 采信判定（本技能的核心价值）
 
@@ -75,6 +89,10 @@ python scripts/dump_pdf.py <pdf> --pages 1-5 --render out/  # 逐页文本 + 可
 - 单文件 HTML（不落 .md），结构见 `references/report-template.md`；每条数据带来源标签，缺数标"待确认"，禁止套用竞品数值。
 - 报告内固定含：采信规则与工作表可见性核查表、参数总表、分系统规格、base/竞品对照、C 清单、撰写校对要点。
 - **版式按 `references/report-template.md` 的当前版本号执行，不得沿用旧版**；当前 v2，含右侧章节导航（代码取 `references/nav-snippet.html`，禁止重写）。
+
+- **登记报告（强制）**：报告文件名不带版本与日期（`<车型>_基础信息报告.html`），产出后跑
+  `report_hub.py add --kind base-info --path <文件名> --version <vN> --date <YYYY-MM-DD> --change "<本次改了什么>" --basis "<依据>"`，
+  再跑 `annotate` 与 `build`。同一 kind 迭代时覆盖原条目、版本自增，不新增文件。
 
 ### 6 交接
 
